@@ -5,7 +5,7 @@ import jwt from 'jsonwebtoken'
 
 const SECRET = config.JWT_SECRET;
 
-export async function resister(req,res){
+export async function register(req,res){
 
     const {username,email,password} = req.body;
     
@@ -18,13 +18,13 @@ export async function resister(req,res){
     )
 
     if(isAlreadyResistered){
-        res.status(409).json({
+        return res.status(409).json({
             message: "Username or email already exists"
         })
     }
-    const hashedPassword = crypto.createHash("Sha256").update(data).digest("hex");
+    const hashedPassword = crypto.createHash("sha256").update(password).digest("hex");
 
-    const user = await userModel.createOne({
+    const user = await userModel.create({
         username,
         email,
         password:hashedPassword

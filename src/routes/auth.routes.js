@@ -3,6 +3,6 @@ import * as authController from '../controllers/auth.controller.js'
 const authRouter =Router();
 
 
-authRouter.post("/resister",authController.resister);
+authRouter.post("/register",authController.register);
 
 export default authRouter;
