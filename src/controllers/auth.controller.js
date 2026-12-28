@@ -29,10 +29,20 @@ export async function resister(req,res){
         email,
         password:hashedPassword
     })
+
+    const token = jwt.sign({
+            id:user._id
+        },SECRET,{
+            expiresIn:"1d"
+        })
+
+    res.status(201).json({
+        message:"User resistered sucessfully",
+        user:{
+            username:user.username,
+            email:user.email,
+        }
+        ,token
+    })
 }
 
-const token = jwt.sign({
-    id: user._id
-},SECRET,{
-    expiresIn:"1d"
-})
