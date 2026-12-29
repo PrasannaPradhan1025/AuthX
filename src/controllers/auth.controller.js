@@ -2,6 +2,7 @@ import userModel from '../models/user.model.js'
 import crypto from 'crypto'
 import config from '../config/config.js';
 import jwt from 'jsonwebtoken'
+import { log } from 'console';
 
 const SECRET = config.JWT_SECRET;
 
@@ -46,3 +47,32 @@ export async function register(req,res){
     })
 }
 
+export async function getMe(req,res){
+    const token = req.headers.authorization?.split(" ")[ 1 ];
+    
+    
+    if(!token){
+        return res.status(401).json(
+            {
+            message:"token not found"
+        }
+        )
+    }
+
+    const decoded = jwt.verify(token, config.JWT_SECRET);
+
+    const user = await userModel.findById(decoded.id);
+
+    
+
+    res.status(200).json({
+        message:"User data fetched succesfully" ,
+        user:{
+            username:user.username,
+            email:user.email
+        }
+    })
+    
+
+    
+}
