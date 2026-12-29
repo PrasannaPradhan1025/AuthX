@@ -45,10 +45,10 @@ export async function register(req,res){
         })
 
     res.cookie("refreshToken",refreshToken,{
-          maxAge: 7 * 24 * 60 * 60 * 1000, 
-            httpOnly: true,             
-            sameSite: "strict",             
-            secure: true
+         maxAge: 7 * 24 * 60 * 60 * 1000,
+        httpOnly: true,
+        sameSite: "lax",
+        secure:false
     })
 
         
@@ -104,6 +104,7 @@ export async function refreshToken(req,res){
             message:"Refresh Token not found"
         })
     }
+   
 
     const decoded = jwt.verify(refreshToken, config.JWT_SECRET);
 
