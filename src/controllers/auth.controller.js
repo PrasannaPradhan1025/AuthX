@@ -112,7 +112,7 @@ export async function refreshToken(req,res){
     const refreshToken = req.cookies.refreshToken;
 
     if(!refreshToken){
-        res.status(401).json({
+        return res.status(401).json({
             message:"Refresh Token not found"
         })
     }
@@ -120,15 +120,79 @@ export async function refreshToken(req,res){
 
     const decoded = jwt.verify(refreshToken, config.JWT_SECRET);
 
+    const refreshTokenHash = crypto.createHash("sha256").update(refreshToken).digest("hex");
+
+    const session = await sessionModel.findOne({
+        refreshTokenHash,
+        revoked:false
+    })
+
+    if(!session){
+        return res.status(401).json({
+            message:"Invalid refresh token"
+        })
+    }
     const accessToken = jwt.sign({
-        id: decoded.id
+        id: decoded.id,
+        sessionId: session._id
     }, config.JWT_SECRET,
     {
         expiresIn: "15m"
     })
 
+    const newRefreshToken = jwt.sign({
+    id: decoded.id,
+    sessionId: session._id
+    }, config.JWT_SECRET, {
+        expiresIn: "7d"
+    });
+
+    const newRefreshTokenHash = crypto
+    .createHash("sha256")
+    .update(newRefreshToken)
+    .digest("hex");
+
+    session.refreshTokenHash = newRefreshTokenHash;
+    await session.save();
+
+    res.cookie("refreshToken", newRefreshToken, {
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+    httpOnly: true,
+    sameSite: "lax",
+    secure: false
+});
     res.status(200).json({
         message:"accessToken has been refreshed sucessfully",
         accessToken
+    })
+}
+
+export async function logout(req,res){
+    const refreshToken = req.cookies.refreshToken; 
+    if(!refreshToken) {
+        return res.status(400).json({
+            message:"Refresh Token not found"
+        })
+    }
+    const refreshTokenHash = crypto.createHash("sha256").update(refreshToken).digest("hex");
+
+    const session = await sessionModel.findOne({
+        refreshTokenHash,
+        revoked:false
+    })
+
+    if(!session) {
+        return res.status(400).json({
+            message:"Session not found"
+        })
+    }
+
+    session.revoked = true;
+    await session.save();   
+
+    res.clearCookie("refreshToken");
+    
+    res.status(200).json({
+        message:"User logged out successfully"
     })
 }
