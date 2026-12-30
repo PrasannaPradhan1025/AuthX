@@ -19,3 +19,13 @@ npm-debug.log*
 Thumbs.db
 .vscode/
 .idea/
+
+# Postman local configuration folder
+.postman/
+
+# Exported collections and environments (optional)
+*.postman_collection.json
+*.postman_environment.json
+*.postman_globals.json
+
+postman/
